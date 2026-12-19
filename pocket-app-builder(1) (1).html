@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R.A.W Thoughtz Lyric Pad</title>
+<script src="https://cdn.tailwindcss.com/3.4.5"></script>
+<style>
+  :root{
+    --accent:#3b82f6;
+    --accent2:#a855f7;
+  }
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(59,130,246,.18), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(168,85,247,.16), transparent 60%),
+      #07070b;
+    color:#e7e9f3;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:1rem;
+    backdrop-filter: blur(8px);
+  }
+  .panel-2{
+    background: rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:.9rem;
+  }
+  .glow{ box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 6px 26px -10px var(--accent); }
+  .glow-2{ box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 6px 26px -10px var(--accent2); }
+  .accent-btn{
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#fff;
+    box-shadow: 0 8px 30px -12px var(--accent2);
+  }
+  .accent-btn:hover{ filter:brightness(1.08); }
+  .ghost{
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    color:#dfe3f5;
+  }
+  .ghost:hover{ background: rgba(255,255,255,.12); }
+  .navbtn{
+    display:flex;align-items:center;gap:.5rem;
+    padding:.6rem .8rem;border-radius:.7rem;
+    font-size:.82rem;font-weight:600;
+    color:#aab0cd;
+    white-space:nowrap;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .navbtn:hover{ background: rgba(255,255,255,.07); color:#fff; }
+  .navbtn.active{
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent2) 25%, transparent));
+    border-color: rgba(255,255,255,.16);
+    color:#fff;
+    box-shadow: 0 6px 24px -14px var(--accent2);
+  }
+  input,textarea,select{
+    background: rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    color:#eef0fb;
+    border-radius:.7rem;
+    padding:.6rem .75rem;
+    font-size:.9rem;
+    outline:none;
+    width:100%;
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  select option{ color:#111; }
+  textarea{ resize:vertical; line-height:1.55; }
+  .lyric{ min-height:120px; }
+  .chip{
+    display:inline-flex;align-items:center;gap:.35rem;
+    padding:.28rem .6rem;border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.1);
+    font-size:.72rem;font-weight:600;color:#cfd4ee;
+    cursor:pointer;
+  }
+  .chip:hover{ background: rgba(255,255,255,.15); color:#fff; }
+  .chip.active{ background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
+  .wordchip{
+    display:inline-block;
+    padding:.22rem .55rem;margin:.15rem;
+    border-radius:.55rem;
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    font-size:.8rem;color:#e6e9fb;cursor:pointer;
+  }
+  .wordchip:hover{ background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:99px}
+  ::-webkit-scrollbar-track{background:transparent}
+  .hide{ display:none !important; }
+  .fadein{ animation: fade .22s ease-out; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .rec-dot{ width:.7rem;height:.7rem;border-radius:99px;background:#ef4444;animation:pulse 1.1s infinite; }
+  @keyframes pulse{ 0%{opacity:1} 50%{opacity:.25} 100%{opacity:1} }
+  .toast{
+    position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);
+    background:rgba(15,17,26,.95);
+    border:1px solid rgba(255,255,255,.14);
+    color:#fff;padding:.65rem 1rem;border-radius:.8rem;font-size:.82rem;font-weight:600;
+    z-index:100;box-shadow:0 12px 40px -12px #000;
+    max-width:92vw;text-align:center;
+  }
+  .prog{ height:.4rem;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden; }
+  .prog > i{ display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .barsel.active{ background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
+  @media (max-width:640px){
+    .lyric{ min-height:96px; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- TOP BAR -->
+<header class="sticky top-0 z-40 border-b border-white/10 bg-[#07070b]/85 backdrop-blur">
+  <div class="mx-auto max-w-[1500px] px-3 sm:px-5 py-2.5 flex items-center gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="h-9 w-9 shrink-0 rounded-xl accent-btn grid place-items-center font-black text-sm tracking-tight glow">RW</div>
+      <div class="min-w-0">
+        <div class="text-[13px] sm:text-sm font-extrabold tracking-wide leading-tight truncate">R.A.W THOUGHTZ <span style="color:var(--accent2)">LYRIC PAD</span></div>
+        <div class="text-[10px] text-slate-400 leading-tight truncate hidden sm:block">Think It. Write It. Record It. Perfect It.</div>
+      </div>
+    </div>
+    <div class="ml-auto flex items-center gap-2">
+      <span id="saveState" class="text-[10px] sm:text-[11px] text-slate-400 hidden sm:inline">Ready</span>
+      <button id="quickNew" class="accent-btn rounded-xl px-3 py-2 text-xs font-bold">+ New</button>
+    </div>
+  </div>
+  <!-- NAV -->
+  <nav class="mx-auto max-w-[1500px] px-2 sm:px-4 pb-2 overflow-x-auto">
+    <div id="nav" class="flex gap-1 min-w-max"></div>
+  </nav>
+</header>
+
+<main class="mx-auto max-w-[1500px] px-3 sm:px-5 py-4 sm:py-6">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view">
+    <div class="panel p-5 sm:p-7 mb-5 fadein">
+      <div class="text-[11px] uppercase tracking-[0.25em] font-bold" style="color:var(--accent2)">Your thoughts. Your words. Your sound.</div>
+      <h1 class="mt-2 text-2xl sm:text-4xl font-black tracking-tight">Welcome to your writing lab</h1>
+      <p class="mt-2 text-sm text-slate-300 max-w-2xl">Write lyrics with structure, count your bars, record real takes with your microphone, and break writer's block — all in one studio.</p>
+      <p class="mt-2 text-xs text-slate-400 max-w-2xl">Your projects and recordings are saved privately in this browser on this device. They are not uploaded to a server or shared with other artists. Export a backup before clearing browser data or changing devices.</p>
+      <div class="mt-5 flex flex-wrap gap-2.5">
+        <button class="accent-btn rounded-xl px-4 py-2.5 text-sm font-bold" data-go="studio" id="homeNew">Create New Project</button>
+        <button class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" data-go="rhyme">Rhyme Lab</button>
+        <button class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" data-go="ai">AI Assistant</button>
+        <button class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" data-go="block">Writer's Block Breaker</button>
+      </div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="panel p-4 sm:p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold tracking-wide uppercase text-slate-300">Continue Writing</h2>
+          <button class="chip" data-go="projects">All projects</button>
+        </div>
+        <div id="homeContinue" class="space-y-2"></div>
+      </div>
+      <div class="panel p-4 sm:p-5">
+        <h2 class="text-sm font-bold tracking-wide uppercase text-slate-300 mb-3">Quick Insights</h2>
+        <div id="homeStats" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-2 mt-4">
+      <div class="panel p-4 sm:p-5">
+        <h2 class="text-sm font-bold tracking-wide uppercase text-slate-300 mb-3">Recent Recordings</h2>
+        <div id="homeRecs" class="space-y-2"></div>
+      </div>
+      <div class="panel p-4 sm:p-5">
+        <h2 class="text-sm font-bold tracking-wide uppercase text-slate-300 mb-3">Saved Lyrics</h2>
+        <div id="homeLyrics" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="panel p-4 sm:p-5 mt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold tracking-wide uppercase text-slate-300">Writer's Block Breaker</h2>
+        <button id="homeBreak" class="chip">New challenge</button>
+      </div>
+      <div id="homeBlock" class="text-sm text-slate-200 leading-relaxed"></div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="view-projects" class="view hide">
+    <div class="panel p-4 sm:p-5 mb-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <input id="projSearch" type="search" placeholder="Search titles and lyrics..." class="flex-1 min-w-[180px]">
+        <select id="projFolder" class="w-auto min-w-[150px]"></select>
+        <button id="projNew" class="accent-btn rounded-xl px-4 py-2.5 text-sm font-bold">+ New Project</button>
+      </div>
+    </div>
+    <div id="projList" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </section>
+
+  <!-- ============ STUDIO ============ -->
+  <section id="view-studio" class="view hide">
+    <div class="panel p-4 sm:p-5 mb-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="songTitle">Song Title</label>
+          <input id="songTitle" type="text" placeholder="Untitled Track" class="text-base font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="songFolder">Folder</label>
+          <select id="songFolder"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="barGoal">Bar Goal</label>
+          <select id="barGoal">
+            <option>8</option><option>16</option><option>24</option><option>32</option>
+            <option>48</option><option>64</option><option value="0">Unlimited</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Bars:</span>
+        <div id="barBtns" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="panel-2 px-3 py-2"><div class="text-[10px] uppercase text-slate-400 font-bold">Lines</div><div id="stLines" class="text-lg font-extrabold">0</div></div>
+        <div class="panel-2 px-3 py-2"><div class="text-[10px] uppercase text-slate-400 font-bold">Words</div><div id="stWords" class="text-lg font-extrabold">0</div></div>
+        <div class="panel-2 px-3 py-2"><div class="text-[10px] uppercase text-slate-400 font-bold">Chars</div><div id="stChars" class="text-lg font-extrabold">0</div></div>
+        <div class="panel-2 px-3 py-2"><div class="text-[10px] uppercase text-slate-400 font-bold">Bars Done</div><div id="stBars" class="text-lg font-extrabold">0</div></div>
+        <div class="panel-2 px-3 py-2 col-span-2">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Progress</div>
+          <div class="mt-1.5 prog"><i id="stProg" style="width:0%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-4">
+      <div class="lg:col-span-3">
+        <div id="sections" class="space-y-3"></div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="addSection" class="ghost rounded-xl px-3 py-2 text-xs font-bold">+ Add Section</button>
+          <button id="btnUndo" class="ghost rounded-xl px-3 py-2 text-xs font-bold">↶ Undo</button>
+          <button id="btnRedo" class="ghost rounded-xl px-3 py-2 text-xs font-bold">↷ Redo</button>
+          <button id="btnCopyAll" class="ghost rounded-xl px-3 py-2 text-xs font-bold">Copy All</button>
+          <button id="btnInsert" class="ghost rounded-xl px-3 py-2 text-xs font-bold">Paste Block</button>
+          <button id="btnGoRec" class="ghost rounded-xl px-3 py-2 text-xs font-bold">🎙 Record</button>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-1">
+        <div class="panel p-4 sticky top-[130px]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Writing Tools</h3>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="fontSel">Font</label>
+          <select id="fontSel"></select>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 mt-3" for="fsRange">Font Size</label>
+          <div class="flex items-center gap-2">
+            <button id="fsDown" class="ghost rounded-lg px-3 py-1.5 text-sm font-bold" type="button">A−</button>
+            <input id="fsRange" type="range" min="12" max="32" value="16" class="flex-1">
+            <button id="fsUp" class="ghost rounded-lg px-3 py-1.5 text-sm font-bold" type="button">A+</button>
+          </div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 mt-3" for="spRange">Line Spacing</label>
+          <input id="spRange" type="range" min="12" max="26" value="16" class="w-full">
+          <div class="mt-4 text-[11px] text-slate-400 leading-relaxed">
+            Changes save automatically to this project while you write.
+          </div>
+          <button id="btnDup" class="ghost rounded-xl px-3 py-2 text-xs font-bold mt-3 w-full" type="button">Duplicate Project</button>
+          <button id="btnDel" class="ghost rounded-xl px-3 py-2 text-xs font-bold mt-2 w-full" type="button" style="color:#fca5a5">Delete Project</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ RECORDING ============ -->
+  <section id="view-rec" class="view hide">
+    <div class="panel p-4 sm:p-6 mb-4">
+      <h2 class="text-lg font-black tracking-tight">Recording Studio</h2>
+      <p class="text-xs text-slate-400 mt-1">Uses your device microphone. Allow access when prompted.</p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <select id="recProject" class="w-auto min-w-[180px]"></select>
+        <button id="recBtn" class="accent-btn rounded-xl px-5 py-3 text-sm font-bold" type="button">● Start Recording</button>
+        <button id="recPause" class="ghost rounded-xl px-4 py-3 text-sm font-bold hide" type="button">⏸ Pause</button>
+        <button id="recStop" class="ghost rounded-xl px-4 py-3 text-sm font-bold hide" type="button">■ Stop</button>
+        <div id="recTimer" class="text-lg font-black tabular-nums">00:00</div>
+        <div id="recLive" class="rec-dot hide"></div>
+      </div>
+      <div id="recMsg" class="mt-2 text-xs text-slate-400" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <div class="panel p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Takes</h3>
+          <div id="recList" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="panel p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Lyrics (follow along)</h3>
+        <div id="recLyrics" class="text-sm whitespace-pre-wrap text-slate-200 leading-relaxed max-h-[420px] overflow-auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RHYME LAB ============ -->
+  <section id="view-rhyme" class="view hide">
+    <div class="panel p-4 sm:p-5 mb-4">
+      <div class="flex flex-wrap gap-2.5">
+        <input id="rhymeIn" type="search" placeholder="Type a word or phrase (e.g. night, paper chase)" class="flex-1 min-w-[200px] text-base" aria-label="Word to rhyme">
+        <button id="rhymeGo" class="accent-btn rounded-xl px-5 py-2.5 text-sm font-bold" type="button">Find Rhymes</button>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 self-center mr-1">Try:</span>
+        <span class="chip" data-word="fire" role="button" tabindex="0">fire</span>
+        <span class="chip" data-word="mind" role="button" tabindex="0">mind</span>
+        <span class="chip" data-word="dream" role="button" tabindex="0">dream</span>
+        <span class="chip" data-word="money" role="button" tabindex="0">money</span>
+        <span class="chip" data-word="heart" role="button" tabindex="0">heart</span>
+        <span class="chip" data-word="alone" role="button" tabindex="0">alone</span>
+      </div>
+    </div>
+
+    <div id="rhymeOut" class="grid gap-4 lg:grid-cols-2"></div>
+  </section>
+
+  <!-- ============ AI ============ -->
+  <section id="view-ai" class="view hide">
+    <div class="panel p-4 sm:p-5 mb-4">
+      <h2 class="text-lg font-black tracking-tight">AI Lyric Assistant</h2>
+      <p class="text-xs text-slate-400 mt-1">Paste or type your lines, pick a task, and get suggestions. Your original lyrics are never replaced — accepted lines are inserted below your text.</p>
+      <textarea id="aiInput" rows="6" class="mt-3" placeholder="Enter a few lines of your verse here..." aria-label="Your lyrics"></textarea>
+      <div class="mt-3 flex flex-wrap gap-1.5" id="aiTasks"></div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="aiGo" class="accent-btn rounded-xl px-5 py-2.5 text-sm font-bold" type="button">Generate Suggestions</button>
+        <button id="aiPull" class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" type="button">Pull from Studio</button>
+        <button id="aiClear" class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" type="button">Clear</button>
+      </div>
+    </div>
+    <div id="aiOut" class="space-y-3"></div>
+  </section>
+
+  <!-- ============ WRITER'S BLOCK ============ -->
+  <section id="view-block" class="view hide">
+    <div class="panel p-5 sm:p-7 mb-4">
+      <div id="blockMsg" class="text-base sm:text-xl font-bold leading-snug"></div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="blockNew" class="accent-btn rounded-xl px-4 py-2.5 text-sm font-bold" type="button">Give me a challenge</button>
+        <button id="blockMsgNew" class="ghost rounded-xl px-4 py-2.5 text-sm font-bold" type="button">Encouragement</button>
+      </div>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="panel p-4 sm:p-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Challenge Deck</h3>
+        <div id="blockList" class="space-y-2"></div>
+      </div>
+      <div class="panel p-4 sm:p-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">First-Line Starter</h3>
+        <div id="blockStarter" class="text-sm text-slate-200 leading-relaxed"></div>
+        <button id="blockStarterBtn" class="ghost rounded-xl px-4 py-2 text-xs font-bold mt-3" type="button">New first line</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="view hide">
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="panel p-4 sm:p-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">Appearance</h2>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="setTheme">Theme</label>
+        <select id="setTheme">
+          <option value="midnight">Midnight Studio</option>
+          <option value="obsidian">Obsidian</option>
+          <option value="violet">Violet Haze</option>
+        </select>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 mt-4">Accent Color</label>
+        <div id="setAccents" class="flex flex-wrap gap-2"></div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 mt-4" for="setFont">Default Font</label>
+        <select id="setFont"></select>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 mt-4" for="setFontSize">Default Font Size</label>
+        <input id="setFontSize" type="range" min="12" max="32" value="16">
+      </div>
+      <div class="panel p-4 sm:p-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">Writing &amp; Recording</h2>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="setWPB">Words per bar (for bar estimate)</label>
+        <input id="setWPB" type="number" min="4" max="24" value="8">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 mt-3" for="setRecFormat">Recording format</label>
+        <input id="setRecFormat" type="text" value="audio/webm" disabled>
+        <p class="text-[11px] text-slate-400 mt-2">The app uses the browser's MediaRecorder. Supported: <span id="setRecSupport">checking...</span></p>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 mt-5">Account</h2>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="setName">Display name</label>
+        <input id="setName" type="text" placeholder="Your artist name">
+        <p class="text-[11px] text-slate-400 mt-2">Saved in memory for this session.</p>
+        <button id="setSave" class="accent-btn rounded-xl px-4 py-2.5 text-sm font-bold mt-4" type="button">Save Preferences</button>
+      </div>
+    </div>
+    <div class="panel p-4 sm:p-5 mt-4">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Data</h3>
+      <p class="text-xs text-slate-400">Your projects live in memory for this session. Nothing is sent anywhere.</p>
+      <button id="resetAll" class="ghost rounded-xl px-4 py-2.5 text-sm font-bold mt-3" type="button" style="color:#fca5a5">Reset Everything</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* -------------------- Utilities -------------------- */
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function toast(msg){
+    var old=$(".toast"); if(old) old.remove();
+    var d=document.createElement("div"); d.className="toast"; d.textContent=msg;
+    document.body.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.remove(); }, 2200);
+  }
+  function fmtDate(t){
+    var d=new Date(t);
+    return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+  }
+  function fmtDur(sec){
+    sec=Math.max(0,Math.floor(sec));
+    var m=Math.floor(sec/60), s=sec%60;
+    return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  }
+  function copyText(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(txt).then(function(){return true;},function(){return false;});
+    }
+    try{
+      var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      var ok=false; try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+      document.body.removeChild(ta); return Promise.resolve(ok);
+    }catch(e){ return Promise.resolve(false); }
+  }
+  /* inline prompt-style dialog (no alert/confirm dialogs needed) */
+  function askText(message, value, cb){
+    var d=document.createElement("div");
+    d.className="toast";
+    d.style.bottom="auto"; d.style.top="1rem"; d.style.textAlign="left"; d.style.display="flex";
+    d.style.gap=".5rem"; d.style.alignItems="center"; d.style.flexWrap="wrap";
+    d.innerHTML = '<span style="font-weight:700">'+esc(message)+'</span>'+
+      '<input type="text" style="width:200px;padding:.3rem .5rem;font-size:.82rem" aria-label="'+esc(message)+'">'+
+      '<button type="button" class="accent-btn rounded-lg px-3 py-1 text-xs font-bold">OK</button>'+
+      '<button type="button" class="ghost rounded-lg px-3 py-1 text-xs font-bold">Cancel</button>';
+    document.body.appendChild(d);
+    var inp = d.querySelector("input");
+    inp.value = value || "";
+    var ok = d.querySelector(".accent-btn"), cancel = d.querySelector(".ghost");
+    function done(v){ if(d.parentNode) d.remove(); cb(v); }
+    ok.addEventListener("click", function(){ done(inp.value); });
+    cancel.addEventListener("click", function(){ done(null); });
+    inp.addEventListener("keydown", function(e){
+      if(e.key==="Enter"){ e.preventDefault(); done(inp.value); }
+      if(e.key==="Escape"){ e.preventDefault(); done(null); }
+    });
+    setTimeout(function(){ inp.focus(); inp.select(); }, 20);
+  }
+  function askYesNo(message, cb){
+    var d=document.createElement("div");
+    d.className="toast"; d.style.bottom="auto"; d.style.top="1rem";
+    d.innerHTML = '<span style="font-weight:700">'+esc(message)+'</span> '+
+      '<button type="button" class="accent-btn rounded-lg px-3 py-1 text-xs font-bold ml-2">Yes</button> '+
+      '<button type="button" class="ghost rounded-lg px-3 py-1 text-xs font-bold">No</button>';
+    document.body.appendChild(d);
+    d.querySelector(".accent-btn").addEventListener("click", function(){ if(d.parentNode) d.remove(); cb(true); });
+    d.querySelector(".ghost").addEventListener("click", function(){ if(d.parentNode) d.remove(); cb(false); });
+  }
+
+  /* -------------------- Fonts -------------------- */
+  var FONTS = [
+    ["System Sans","ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"],
+    ["System Serif","ui-serif, Georgia, 'Times New Roman', serif"],
+    ["System Mono","ui-monospace, 'SF Mono', Menlo, Consolas, monospace"],
+    ["Arial","Arial, Helvetica, sans-serif"],
+    ["Arial Black","'Arial Black', Arial, sans-serif"],
+    ["Arial Narrow","'Arial Narrow', Arial, sans-serif"],
+    ["Verdana","Verdana, Geneva, sans-serif"],
+    ["Tahoma","Tahoma, Geneva, sans-serif"],
+    ["Trebuchet MS","'Trebuchet MS', sans-serif"],
+    ["Impact","Impact, Charcoal, sans-serif"],
+    ["Comic Sans MS","'Comic Sans MS', 'Chalkboard SE', cursive"],
+    ["Courier New","'Courier New', Courier, monospace"],
+    ["Georgia","Georgia, 'Times New Roman', serif"],
+    ["Palatino","'Palatino Linotype', 'Book Antiqua', Palatino, serif"],
+    ["Bookman","'Bookman Old Style', Bookman, serif"],
+    ["Garamond","Garamond, 'Hoefler Text', serif"],
+    ["Times New Roman","'Times New Roman', Times, serif"],
+    ["Lucida Sans","'Lucida Sans Unicode', 'Lucida Grande', sans-serif"],
+    ["Lucida Console","'Lucida Console', Monaco, monospace"],
+    ["Century Gothic","'Century Gothic', 'Apple Gothic', sans-serif"],
+    ["Segoe UI","'Segoe UI', 'Segoe UI Web (West European)', sans-serif"],
+    ["Calibri","Calibri, Candara, Segoe, sans-serif"],
+    ["Cambria","Cambria, Cochin, Georgia, serif"],
+    ["Candara","Candara, Calibri, Segoe, sans-serif"],
+    ["Consolas","Consolas, Monaco, 'Andale Mono', monospace"],
+    ["Corbel","Corbel, 'Lucida Grande', sans-serif"],
+    ["Franklin Gothic","'Franklin Gothic Medium', 'Arial Narrow', sans-serif"],
+    ["Gabriola","Gabriola, 'Goudy Bookletter 1911', serif"],
+    ["Geneva","Geneva, Verdana, sans-serif"],
+    ["Gill Sans","'Gill Sans', 'Gill Sans MT', Calibri, sans-serif"],
+    ["Helvetica Neue","'Helvetica Neue', Helvetica, Arial, sans-serif"],
+    ["Monaco","Monaco, Consolas, monospace"],
+    ["Optima","Optima, Candara, 'Segoe UI', sans-serif"],
+    ["Rockwell","Rockwell, 'Rockwell Nova', 'Roboto Slab', serif"],
+    ["Baskerville","Baskerville, 'Baskerville Old Face', serif"],
+    ["Copperplate","Copperplate, 'Copperplate Gothic Light', fantasy"],
+    ["Didot","Didot, 'Didot LT STD', 'Times New Roman', serif"],
+    ["Futura","Futura, 'Century Gothic', 'Trebuchet MS', sans-serif"],
+    ["Papyrus","Papyrus, fantasy"],
+    ["Brush Script","'Brush Script MT', cursive"],
+    ["Chalkboard","Chalkboard, 'Comic Sans MS', cursive"],
+    ["Osaka","Osaka, 'MS Gothic', monospace"],
+    ["SimSun","SimSun, 'Songti SC', serif"],
+    ["Menlo","Menlo, Monaco, Consolas, monospace"],
+    ["Andale Mono","'Andale Mono', Consolas, monospace"],
+    ["Comic Neue","'Comic Neue', 'Comic Sans MS', cursive"],
+    ["Georgia Bold","Georgia, serif"],
+    ["Poppins","Poppins, 'Segoe UI', sans-serif"],
+    ["Montserrat","Montserrat, 'Helvetica Neue', sans-serif"],
+    ["Roboto","Roboto, 'Segoe UI', sans-serif"],
+    ["Open Sans","'Open Sans', 'Segoe UI', sans-serif"],
+    ["Lato","Lato, 'Helvetica Neue', sans-serif"],
+    ["Oswald","Oswald, 'Arial Narrow', sans-serif"],
+    ["Raleway","Raleway, 'Segoe UI', sans-serif"],
+    ["Merriweather","Merriweather, Georgia, serif"],
+    ["Playfair Display","'Playfair Display', Georgia, serif"],
+    ["Bebas Neue","'Bebas Neue', 'Arial Narrow', sans-serif"],
+    ["Anton","Anton, Impact, sans-serif"],
+    ["Space Mono","'Space Mono', Consolas, monospace"],
+    ["Inter","Inter, 'Segoe UI', sans-serif"],
+    ["Nunito","Nunito, 'Segoe UI', sans-serif"],
+    ["Quicksand","Quicksand, 'Segoe UI', sans-serif"],
+    ["Fira Sans","'Fira Sans', 'Segoe UI', sans-serif"],
+    ["JetBrains Mono","'JetBrains Mono', Consolas, monospace"],
+    ["Archivo","Archivo, 'Segoe UI', sans-serif"],
+    ["DM Sans","'DM Sans', 'Segoe UI', sans-serif"],
+    ["Work Sans","'Work Sans', 'Segoe UI', sans-serif"],
+    ["Caveat","Caveat, 'Comic Sans MS', cursive"]
+  ];
+
+  /* -------------------- State + durable local storage -------------------- */
+  var SECTIONS_DEFAULT = ["Intro","Verse 1","Hook / Chorus","Verse 2","Verse 3","Bridge","Outro","Freestyle / Scratch Pad"];
+
+  var state = {
+    view: "home",
+    projects: [],
+    activeId: null,
+    settings: {
+      name: "",
+      theme: "midnight",
+      accent: "#3b82f6",
+      accent2: "#a855f7",
+      font: "System Sans",
+      fontSize: 16,
+      spacing: 16,
+      wpb: 8
+    },
+    undo: [],
+    redo: [],
+    activeSectionId: null
+  };
+
+  var DEFAULT_ACCENTS = [
+    ["Electric Blue","#3b82f6","#a855f7"],
+    ["Neon Purple","#a855f7","#ec4899"],
+    ["Cyan Ice","#06b6d4","#3b82f6"],
+    ["Silver","#94a3b8","#e2e8f0"],
+    ["Ember","#f97316","#ef4444"],
+    ["Lime","#22c55e","#a3e635"],
+    ["Gold","#eab308","#f59e0b"]
+  ];
+
+  var THEMES = {
+    midnight: { bg:"#07070b", panel:"rgba(255,255,255,.04)" },
+    obsidian: { bg:"#0a0a0a", panel:"rgba(255,255,255,.03)" },
+    violet:   { bg:"#0c0714", panel:"rgba(180,140,255,.06)" }
+  };
+
+  var STORAGE_KEY = "raw-thoughtz-lyric-pad-v1";
+  var AUDIO_DB_NAME = "raw-thoughtz-audio-v1";
+  var AUDIO_STORE = "recordings";
+  var audioDbPromise = null;
+
+  function openAudioDb(){
+    if(!window.indexedDB) return Promise.reject(new Error("IndexedDB is unavailable in this browser."));
+    if(audioDbPromise) return audioDbPromise;
+    audioDbPromise = new Promise(function(resolve,reject){
+      var request = indexedDB.open(AUDIO_DB_NAME,1);
+      request.onupgradeneeded = function(){
+        var db = request.result;
+        if(!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE,{keyPath:"id"});
+      };
+      request.onsuccess = function(){ resolve(request.result); };
+      request.onerror = function(){ reject(request.error || new Error("Could not open audio storage.")); };
+    });
+    return audioDbPromise;
+  }
+
+  function storeAudio(id,blob){
+    return openAudioDb().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(AUDIO_STORE,"readwrite");
+        tx.objectStore(AUDIO_STORE).put({id:id,blob:blob});
+        tx.oncomplete=function(){resolve(true);};
+        tx.onerror=function(){reject(tx.error || new Error("Audio save failed."));};
+        tx.onabort=function(){reject(tx.error || new Error("Audio save was interrupted."));};
+      });
+    });
+  }
+
+  function getStoredAudio(id){
+    return openAudioDb().then(function(db){
+      return new Promise(function(resolve,reject){
+        var request=db.transaction(AUDIO_STORE,"readonly").objectStore(AUDIO_STORE).get(id);
+        request.onsuccess=function(){resolve(request.result ? request.result.blob : null);};
+        request.onerror=function(){reject(request.error || new Error("Audio could not be loaded."));};
+      });
+    });
+  }
+
+  function deleteStoredAudio(id){
+    return openAudioDb().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(AUDIO_STORE,"readwrite");
+        tx.objectStore(AUDIO_STORE).delete(id);
+        tx.oncomplete=function(){resolve(true);};
+        tx.onerror=function(){reject(tx.error || new Error("Audio delete failed."));};
+      });
+    });
+  }
+
+  function clearStoredAudio(){
+    return openAudioDb().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction(AUDIO_STORE,"readwrite");
+        tx.objectStore(AUDIO_STORE).clear();
+        tx.oncomplete=function(){resolve(true);};
+        tx.onerror=function(){reject(tx.error || new Error("Audio reset failed."));};
+      });
+    });
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,projects:state.projects,activeId:state.activeId,settings:state.settings}));
+      updateSaveState("Saved on this device");
+    }catch(e){
+      updateSaveState("Save problem");
+      console.error("R.A.W Thoughtz could not save project data:",e);
+      toast("Couldn't save. Your browser storage may be full or disabled.");
+    }
+  }
+
+  function loadSavedState(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw) return false;
+      var saved=JSON.parse(raw);
+      if(!saved || saved.version!==1 || !Array.isArray(saved.projects)) return false;
+      state.projects=saved.projects;
+      state.activeId=saved.activeId || (state.projects[0] && state.projects[0].id) || null;
+      if(saved.settings) state.settings=Object.assign(state.settings,saved.settings);
+      state.projects.forEach(function(p){
+        if(!Array.isArray(p.sections)) p.sections=[];
+        if(!Array.isArray(p.recordings)) p.recordings=[];
+        p.recordings.forEach(function(r){
+          if(r.id && r.blobMap) delete r.blobMap;
+        });
+      });
+      return true;
+    }catch(e){
+      console.error("R.A.W Thoughtz saved data could not be read:",e);
+      return false;
+    }
+  }
+
+  function restoreStoredRecordings(){
+    var jobs=[];
+    state.projects.forEach(function(p){
+      p.recordings.forEach(function(r){
+        jobs.push(getStoredAudio(r.id).then(function(blob){
+          if(blob){
+            rec.blobMap[r.id]=blob;
+            try{rec.urlMap[r.id]=URL.createObjectURL(blob);}catch(e){}
+          }
+        }).catch(function(err){console.warn("Could not restore recording",r.id,err);}));
+      });
+    });
+    return Promise.all(jobs);
+  }
+
+  function updateSaveState(message){
+    var el=$("#saveState");
+    if(!el) return;
+    el.textContent=message || "Saved "+new Date().toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }
+
+  /* -------------------- Project model -------------------- */
+  function newProject(title){
+    var p = {
+      id: uid(),
+      title: title || "Untitled Track",
+      folder: "Unfiled",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      barGoal: 16,
+      sections: SECTIONS_DEFAULT.map(function(name){
+        return { id: uid(), name: name, text: "" };
+      }),
+      recordings: []
+    };
+    state.projects.unshift(p);
+    state.activeId = p.id;
+    save();
+    return p;
+  }
+
+  function activeProject(){
+    return state.projects.filter(function(p){ return p.id===state.activeId; })[0] || null;
+  }
+
+  function projectLineCount(p){
+    if(!p) return 0;
+    return p.sections.reduce(function(n,s){
+      return n + s.text.split(/\r?\n/).filter(function(l){ return l.trim().length>0; }).length;
+    },0);
+  }
+  function projectWordCount(p){
+    if(!p) return 0;
+    return p.sections.reduce(function(n,s){
+      var w=s.text.trim().split(/\s+/).filter(Boolean).length;
+      return n+w;
+    },0);
+  }
+  function projectProgress(p){
+    if(!p || !p.barGoal) return 0;
+    return clamp(Math.round((projectLineCount(p)/p.barGoal)*100),0,100);
+  }
+  function projectPreview(p){
+    if(!p) return "";
+    for(var i=0;i<p.sections.length;i++){
+      var t=p.sections[i].text.trim();
+      if(t) return t.split(/\r?\n/)[0].slice(0,80);
+    }
+    return "No lyrics yet — start writing.";
+  }
+
+  /* -------------------- Navigation -------------------- */
+  var NAV = [
+    ["home","Home","🏠"],
+    ["projects","My Projects","🗂"],
+    ["studio","Lyric Studio","✍"],
+    ["rec","Recording Studio","🎙"],
+    ["rhyme","Rhyme Lab","🔤"],
+    ["ai","AI Assistant","🤖"],
+    ["block","Writer's Block","⚡"],
+    ["settings","Settings","⚙"]
+  ];
+
+  function buildNav(){
+    var nav=$("#nav"); nav.innerHTML="";
+    NAV.forEach(function(item){
+      var b=document.createElement("button");
+      b.className="navbtn"+(state.view===item[0]?" active":"");
+      b.type="button";
+      b.dataset.view=item[0];
+      b.innerHTML='<span aria-hidden="true">'+item[2]+'</span><span>'+esc(item[1])+'</span>';
+      b.addEventListener("click", function(){ go(item[0]); });
+      nav.appendChild(b);
+    });
+  }
+
+  function go(view){
+    state.view = view;
+    $$(".view").forEach(function(v){ v.classList.add("hide"); });
+    var el=$("#view-"+view);
+    if(el){ el.classList.remove("hide","fadein"); void el.offsetWidth; el.classList.add("fadein"); }
+    $$("#nav .navbtn").forEach(function(b){
+      b.classList.toggle("active", b.dataset.view===view);
+    });
+    if(view==="home") renderHome();
+    if(view==="projects") renderProjects();
+    if(view==="studio") renderStudio();
+    if(view==="rec") renderRec();
+    if(view==="rhyme") renderRhyme();
+    if(view==="ai") renderAI();
+    if(view==="block") renderBlock();
+    if(view==="settings") renderSettings();
+    try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){}
+  }
+
+  /* -------------------- Home -------------------- */
+  function renderHome(){
+    var cont=$("#homeContinue");
+    var sorted = state.projects.slice().sort(function(a,b){ return b.updatedAt-a.updatedAt; }).slice(0,5);
+    if(!sorted.length){
+      cont.innerHTML = '<div class="text-sm text-slate-400">No projects yet. Tap "Create New Project" to start.</div>';
+    } else {
+      cont.innerHTML = sorted.map(function(p){
+        var pr = projectProgress(p);
+        return '<button type="button" class="panel-2 w-full text-left p-3 hover:bg-white/10 transition" data-open="'+p.id+'">'+
+          '<div class="flex items-center justify-between gap-2">'+
+            '<div class="min-w-0">'+
+              '<div class="font-bold truncate">'+esc(p.title)+'</div>'+
+              '<div class="text-[11px] text-slate-400 mt-0.5 truncate">'+esc(projectPreview(p))+'</div>'+
+            '</div>'+
+            '<div class="text-right shrink-0">'+
+              '<div class="text-[10px] text-slate-400">'+fmtDate(p.updatedAt)+'</div>'+
+              '<div class="text-xs font-bold" style="color:var(--accent2)">'+projectLineCount(p)+' lines</div>'+
+            '</div>'+
+          '</div>'+
+          '<div class="prog mt-2"><i style="width:'+pr+'%"></i></div>'+
+        '</button>';
+      }).join("");
+      $$("#homeContinue [data-open]").forEach(function(b){
+        b.addEventListener("click", function(){ openProject(b.dataset.open); });
+      });
+    }
+
+    var totalLines=0, totalWords=0, totalRecs=0;
+    state.projects.forEach(function(p){
+      totalLines += projectLineCount(p);
+      totalWords += projectWordCount(p);
+      totalRecs += p.recordings.length;
+    });
+    var stats = [
+      ["Projects", state.projects.length],
+      ["Total Lines", totalLines],
+      ["Total Words", totalWords],
+      ["Recordings", totalRecs]
+    ];
+    $("#homeStats").innerHTML = stats.map(function(s){
+      return '<div class="panel-2 p-3">'+
+        '<div class="text-[10px] uppercase font-bold text-slate-400">'+s[0]+'</div>'+
+        '<div class="text-2xl font-black">'+s[1]+'</div>'+
+      '</div>';
+    }).join("");
+
+    var recs=[];
+    state.projects.forEach(function(p){
+      p.recordings.forEach(function(r){ recs.push({ p:p, r:r }); });
+    });
+    recs.sort(function(a,b){ return b.r.createdAt-a.r.createdAt; });
+    recs = recs.slice(0,5);
+    if(!recs.length){
+      $("#homeRecs").innerHTML = '<div class="text-sm text-slate-400">No recordings yet. Head to the Recording Studio.</div>';
+    } else {
+      $("#homeRecs").innerHTML = recs.map(function(x){
+        return '<div class="panel-2 p-3 flex items-center gap-2">'+
+          '<div class="min-w-0 flex-1">'+
+            '<div class="font-bold truncate">'+esc(x.r.name)+'</div>'+
+            '<div class="text-[11px] text-slate-400 truncate">'+esc(x.p.title)+' · '+fmtDur(x.r.duration)+'</div>'+
+          '</div>'+
+          '<button class="chip" type="button" data-proj="'+x.p.id+'">Open</button>'+
+        '</div>';
+      }).join("");
+      $$("#homeRecs [data-proj]").forEach(function(b){
+        b.addEventListener("click", function(){
+          state.activeId = b.dataset.proj;
+          go("rec");
+        });
+      });
+    }
+
+    var lyricSnippets = [];
+    state.projects.forEach(function(p){
+      p.sections.forEach(function(s){
+        if(s.text.trim()){
+          lyricSnippets.push({ p:p, s:s });
+        }
+      });
+    });
+    lyricSnippets = lyricSnippets.slice(0,6);
+    if(!lyricSnippets.length){
+      $("#homeLyrics").innerHTML = '<div class="text-sm text-slate-400">Lyrics you write will appear here.</div>';
+    } else {
+      $("#homeLyrics").innerHTML = lyricSnippets.map(function(x){
+        var firstLine = x.s.text.trim().split(/\r?\n/)[0];
+        return '<button type="button" class="panel-2 w-full text-left p-3 hover:bg-white/10 transition" data-goto-opening="'+x.p.id+'">'+
+          '<div class="text-[10px] uppercase font-bold text-slate-400">'+esc(x.p.title)+' · '+esc(x.s.name)+'</div>'+
+          '<div class="text-sm truncate mt-0.5">'+esc(firstLine)+'</div>'+
+        '</button>';
+      }).join("");
+      $$("#homeLyrics [data-goto-opening]").forEach(function(b){
+        b.addEventListener("click", function(){
+          openProject(b.dataset.gotoOpening);
+        });
+      });
+    }
+
+    renderHomeBlock();
+  }
+
+  function renderHomeBlock(){
+    var el=$("#homeBlock");
+    if(el) el.textContent = randomChallenge();
+  }
+
+  /* -------------------- Projects -------------------- */
+  function folderList(){
+    var set = {};
+    set["Unfiled"]=true;
+    state.projects.forEach(function(p){ if(p.folder) set[p.folder]=true; });
+    return Object.keys(set);
+  }
+
+  function renderProjects(){
+    var q = ($("#projSearch").value||"").toLowerCase().trim();
+    var folderSel = $("#projFolder");
+    var curFolder = folderSel.value || "all";
+    folderSel.innerHTML = '<option value="all">All Folders</option>' + folderList().map(function(f){
+      return '<option value="'+esc(f)+'">'+esc(f)+'</option>';
+    }).join("");
+    folderSel.value = curFolder;
+    if(folderSel.value !== curFolder) folderSel.value = "all";
+
+    var list = state.projects.filter(function(p){
+      if(curFolder !== "all" && p.folder !== curFolder) return false;
+      if(!q) return true;
+      if(p.title.toLowerCase().indexOf(q) >= 0) return true;
+      for(var i=0;i<p.sections.length;i++){
+        if(p.sections[i].text.toLowerCase().indexOf(q) >= 0) return true;
+        if(p.sections[i].name.toLowerCase().indexOf(q) >= 0) return true;
+      }
+      return false;
+    });
+
+    if(!list.length){
+      $("#projList").innerHTML = '<div class="panel p-6 text-center text-slate-400 col-span-full">No projects match. Create one to get started.</div>';
+      return;
+    }
+
+    $("#projList").innerHTML = list.map(function(p){
+      var pr=projectProgress(p);
+      return '<div class="panel p-4 flex flex-col gap-3">'+
+        '<div>'+
+          '<div class="flex items-start justify-between gap-2">'+
+            '<h3 class="font-bold text-base leading-tight break-words">'+esc(p.title)+'</h3>'+
+            '<button type="button" class="chip shrink-0" data-proj-rename="'+p.id+'" aria-label="Rename project">✎</button>'+
+          '</div>'+
+          '<div class="text-[11px] text-slate-400 mt-1">'+esc(p.folder||"Unfiled")+' · Updated '+fmtDate(p.updatedAt)+'</div>'+
+          '<div class="text-xs text-slate-300 mt-2 line-clamp-2">'+esc(projectPreview(p))+'</div>'+
+        '</div>'+
+        '<div>'+
+          '<div class="prog"><i style="width:'+pr+'%"></i></div>'+
+          '<div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">'+
+            '<span>'+projectLineCount(p)+' / '+(p.barGoal?p.barGoal+" lines":"unlimited")+'</span>'+
+            '<span>'+pr+'%</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="flex flex-wrap gap-1.5">'+
+          '<button type="button" class="accent-btn rounded-lg px-3 py-1.5 text-xs font-bold" data-proj-open="'+p.id+'">Open</button>'+
+          '<button type="button" class="chip" data-proj-dup="'+p.id+'">Duplicate</button>'+
+          '<button type="button" class="chip" data-proj-folder="'+p.id+'">Folder</button>'+
+          '<button type="button" class="chip" style="color:#fca5a5" data-proj-del="'+p.id+'">Delete</button>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+
+    bindProjectActions();
+  }
+
+  function bindProjectActions(){
+    $$("[data-proj-open]").forEach(function(b){
+      b.addEventListener("click", function(){ openProject(b.dataset.projOpen); });
+    });
+    $$("[data-proj-dup]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = state.projects.filter(function(x){ return x.id===b.dataset.projDup; })[0];
+        if(!p) return;
+        var copy = JSON.parse(JSON.stringify({
+          title:p.title, folder:p.folder, barGoal:p.barGoal, sections:p.sections
+        }));
+        var np = {
+          id: uid(),
+          title: copy.title + " (Copy)",
+          folder: copy.folder,
+          barGoal: copy.barGoal,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          sections: copy.sections.map(function(s){ return { id:uid(), name:s.name, text:s.text }; }),
+          recordings: []
+        };
+        state.projects.unshift(np);
+        save();
+        renderProjects();
+        toast("Project duplicated.");
+      });
+    });
+    $$("[data-proj-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        askYesNo("Delete this project? This cannot be undone.", function(ok){
+          if(!ok) return;
+          var id = b.dataset.projDel;
+          state.projects = state.projects.filter(function(x){ return x.id !== id; });
+          if(state.activeId === id) state.activeId = state.projects[0] ? state.projects[0].id : null;
+          save();
+          renderProjects();
+          toast("Project deleted.");
+        });
+      });
+    });
+    $$("[data-proj-rename]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = state.projects.filter(function(x){ return x.id===b.dataset.projRename; })[0];
+        if(!p) return;
+        askText("New title:", p.title, function(name){
+          if(name && name.trim()){ p.title = name.trim(); p.updatedAt=Date.now(); save(); renderProjects(); toast("Renamed."); }
+        });
+      });
+    });
+    $$("[data-proj-folder]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = state.projects.filter(function(x){ return x.id===b.dataset.projFolder; })[0];
+        if(!p) return;
+        askText("Folder name:", p.folder||"Unfiled", function(f){
+          if(f && f.trim()){ p.folder = f.trim(); p.updatedAt=Date.now(); save(); renderProjects(); toast("Folder updated."); }
+        });
+      });
+    });
+  }
+
+  function openProject(id){
+    var p = state.projects.filter(function(x){ return x.id===id; })[0];
+    if(!p){ toast("Project not found."); return; }
+    state.activeId = id;
+    p.updatedAt = Date.now();
+    state.undo = [];
+    state.redo = [];
+    go("studio");
+    toast("Opened: "+p.title);
+  }
+
+  /* -------------------- Studio -------------------- */
+  function renderStudio(){
+    var p = activeProject();
+    if(!p){
+      p = newProject("Untitled Track");
+    }
+    $("#songTitle").value = p.title;
+    var goalSel = $("#barGoal");
+    if(goalSel){
+      var want = String(p.barGoal);
+      var has = false;
+      $$("option", goalSel).forEach(function(o){ if(o.value===want) has=true; });
+      goalSel.value = has ? want : "0";
+    }
+    var folderSel = $("#songFolder");
+    folderSel.innerHTML = folderList().map(function(f){
+      return '<option value="'+esc(f)+'">'+esc(f)+'</option>';
+    }).join("");
+    folderSel.value = p.folder || "Unfiled";
+    if(folderSel.value !== (p.folder||"Unfiled")) folderSel.value = "Unfiled";
+
+    var barOpts = [8,16,24,32,48,64,0];
+    $("#barBtns").innerHTML = barOpts.map(function(n){
+      var active = p.barGoal===n ? " active" : "";
+      return '<button type="button" class="chip barsel'+active+'" data-bar="'+n+'">'+(n===0?"Unlimited":n+" bars")+'</button>';
+    }).join("");
+    $$("#barBtns [data-bar]").forEach(function(b){
+      b.addEventListener("click", function(){
+        p.barGoal = parseInt(b.dataset.bar,10);
+        p.updatedAt=Date.now();
+        save();
+        renderStudio();
+        toast(p.barGoal===0 ? "Unlimited bars." : "Goal: "+p.barGoal+" bars.");
+      });
+    });
+
+    renderSections();
+    applyFontsToEditor();
+    updateStudioCounts();
+  }
+
+  function renderSections(){
+    var p = activeProject();
+    if(!p) return;
+    var wrap = $("#sections");
+    wrap.innerHTML = "";
+    p.sections.forEach(function(s, idx){
+      var sec = document.createElement("div");
+      sec.className = "panel p-3 sm:p-4";
+      sec.dataset.sectionId = s.id;
+
+      var header = document.createElement("div");
+      header.className = "flex items-center gap-2 mb-2 flex-wrap";
+      header.innerHTML =
+        '<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">'+ (idx+1) +'</span>'+
+        '<button type="button" class="ghost rounded-lg px-2.5 py-1 text-xs font-bold" data-ren>'+esc(s.name)+'</button>'+
+        '<button type="button" class="chip" data-up aria-label="Move section up">↑</button>'+
+        '<button type="button" class="chip" data-down aria-label="Move section down">↓</button>'+
+        '<button type="button" class="chip ml-auto" data-copy>Copy</button>'+
+        '<button type="button" class="chip" style="color:#fca5a5" data-remove>Remove</button>';
+
+      var ta = document.createElement("textarea");
+      ta.className = "lyric w-full";
+      ta.value = s.text;
+      ta.placeholder = "Write your " + s.name.toLowerCase() + "...";
+      ta.spellcheck = true;
+      ta.dataset.idx = String(idx);
+      ta.setAttribute("aria-label", s.name + " lyrics");
+      ta.style.fontFamily = fontFamilyFor(state.settings.font);
+      ta.style.fontSize = state.settings.fontSize + "px";
+      ta.style.lineHeight = (state.settings.spacing/10) + "px";
+
+      ta.addEventListener("input", function(){
+        s.text = ta.value;
+        p.updatedAt = Date.now();
+        updateStudioCounts();
+        save();
+      });
+      ta.addEventListener("focus", function(){
+        state.activeSectionId = s.id;
+      });
+
+      header.querySelector("[data-ren]").addEventListener("click", function(){
+        askText("Section name:", s.name, function(name){
+          if(name && name.trim()){
+            s.name = name.trim();
+            header.querySelector("[data-ren]").textContent = s.name;
+            ta.placeholder = "Write your " + s.name.toLowerCase() + "...";
+            p.updatedAt=Date.now();
+            save();
+          }
+        });
+      });
+      header.querySelector("[data-up]").addEventListener("click", function(){
+        if(idx===0) return;
+        var list = p.sections;
+        var tmp = list[idx-1]; list[idx-1] = list[idx]; list[idx] = tmp;
+        p.updatedAt=Date.now();
+        save();
+        renderSections();
+      });
+      header.querySelector("[data-down]").addEventListener("click", function(){
+        if(idx===p.sections.length-1) return;
+        var list = p.sections;
+        var tmp = list[idx+1]; list[idx+1] = list[idx]; list[idx] = tmp;
+        p.updatedAt=Date.now();
+        save();
+        renderSections();
+      });
+      header.querySelector("[data-copy]").addEventListener("click", function(){
+        copyText(s.text).then(function(ok){ toast(ok?"Section copied.":"Copy failed."); });
+      });
+      header.querySelector("[data-remove]").addEventListener("click", function(){
+        if(p.sections.length<=1){ toast("At least one section is required."); return; }
+        askYesNo("Remove section '"+s.name+"'?", function(ok){
+          if(!ok) return;
+          p.sections.splice(idx,1);
+          p.updatedAt=Date.now();
+          save();
+          renderSections();
+          updateStudioCounts();
+          toast("Section removed.");
+        });
+      });
+
+      sec.appendChild(header);
+      sec.appendChild(ta);
+      wrap.appendChild(sec);
+    });
+  }
+
+  function updateStudioCounts(){
+    var p = activeProject();
+    if(!p) return;
+    var lines = projectLineCount(p);
+    var words = projectWordCount(p);
+    var chars = p.sections.reduce(function(n,s){ return n + s.text.length; },0);
+    $("#stLines").textContent = lines;
+    $("#stWords").textContent = words;
+    $("#stChars").textContent = chars;
+    $("#stBars").textContent = p.barGoal ? (lines+" / "+p.barGoal) : lines;
+    var pr = projectProgress(p);
+    $("#stProg").style.width = pr + "%";
+  }
+
+  function applyFontsToEditor(){
+    $$("#sections textarea").forEach(function(ta){
+      ta.style.fontFamily = fontFamilyFor(state.settings.font);
+      ta.style.fontSize = state.settings.fontSize + "px";
+      ta.style.lineHeight = (state.settings.spacing/10) + "px";
+    });
+    var fs=$("#fsRange"), sp=$("#spRange");
+    if(fs) fs.value = state.settings.fontSize;
+    if(sp) sp.value = state.settings.spacing;
+    var fsel=$("#fontSel");
+    if(fsel) fsel.value = state.settings.font;
+  }
+
+  function fontFamilyFor(name){
+    for(var i=0;i<FONTS.length;i++){
+      if(FONTS[i][0]===name) return FONTS[i][1];
+    }
+    return FONTS[0][1];
+  }
+
+  function pushUndo(){
+    var p = activeProject();
+    if(!p) return;
+    var snap = JSON.stringify(p.sections);
+    if(state.undo.length && state.undo[state.undo.length-1]===snap) return;
+    state.undo.push(snap);
+    if(state.undo.length>50) state.undo.shift();
+    state.redo = [];
+  }
+  function undo(){
+    var p = activeProject(); if(!p) return;
+    if(!state.undo.length){ toast("Nothing to undo."); return; }
+    var snap = state.undo.pop();
+    state.redo.push(JSON.stringify(p.sections));
+    p.sections = JSON.parse(snap);
+    p.updatedAt=Date.now(); save();
+    renderSections();
+    updateStudioCounts();
+  }
+  function redo(){
+    var p = activeProject(); if(!p) return;
+    if(!state.redo.length){ toast("Nothing to redo."); return; }
+    var snap = state.redo.pop();
+    state.undo.push(JSON.stringify(p.sections));
+    p.sections = JSON.parse(snap);
+    p.updatedAt=Date.now(); save();
+    renderSections();
+    updateStudioCounts();
+  }
+
+  /* -------------------- Recording Studio -------------------- */
+  /* Recordings store their Blob in a session map keyed by recording id.
+     Playback looks the URL up in rec.urlMap (created on demand from the stored blob),
+     never from an undefined global like `r.blob`. */
+  var rec = {
+    mediaRecorder:null,
+    stream:null,
+    chunks:[],
+    recording:false,
+    paused:false,
+    startedAt:0,
+    elapsedBefore:0,
+    elapsed:0,
+    timerId:null,
+    urlMap:{},       /* recording id -> object URL */
+    blobMap:{},      /* recording id -> Blob (session only, never serialized) */
+    playingId:null,
+    audioEl:null
+  };
+
+  function renderRec(){
+    var p = activeProject();
+    var sel = $("#recProject");
+    if(!sel) return;
+    sel.innerHTML = state.projects.map(function(x){
+      return '<option value="'+x.id+'">'+esc(x.title)+'</option>';
+    }).join("");
+    if(p) sel.value = p.id;
+
+    var lyrics = p ? p.sections.map(function(s){
+      return "["+s.name+"]\n"+s.text.trim();
+    }).filter(function(t){ return t.replace(/\[[^\]]+\]\s*/,"").trim().length>0; }).join("\n\n") : "";
+    $("#recLyrics").textContent = lyrics || "No lyrics yet.";
+
+    var list = p ? p.recordings : [];
+    if(!list.length){
+      $("#recList").innerHTML = '<div class="text-sm text-slate-400">No takes yet. Press Start Recording to capture one.</div>';
+    } else {
+      $("#recList").innerHTML = list.map(function(r){
+        var canPlay = !!(rec.blobMap[r.id] || rec.urlMap[r.id]);
+        return '<div class="panel-2 p-3 flex flex-wrap items-center gap-2">'+
+          '<div class="min-w-0 flex-1">'+
+            '<div class="font-bold truncate">'+esc(r.name)+'</div>'+
+            '<div class="text-[11px] text-slate-400">'+fmtDate(r.createdAt)+' · '+fmtDur(r.duration)+'</div>'+
+          '</div>'+
+          (canPlay ? '<button type="button" class="chip" data-play="'+r.id+'">▶ Play</button>' : '')+
+          '<button type="button" class="chip" data-ren-rec="'+r.id+'">✎ Rename</button>'+
+          '<button type="button" class="chip" style="color:#fca5a5" data-del-rec="'+r.id+'">Delete</button>'+
+        '</div>';
+      }).join("");
+      $$("#recList [data-play]").forEach(function(b){
+        b.addEventListener("click", function(){ playRecording(b.dataset.play, b); });
+      });
+      $$("#recList [data-ren-rec]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var id=b.dataset.renRec;
+          var pr=activeProject();
+          if(!pr) return;
+          var r=pr.recordings.filter(function(x){return x.id===id;})[0];
+          if(!r) return;
+          askText("Recording name:", r.name, function(name){
+            if(name && name.trim()){ r.name=name.trim(); save(); renderRec(); toast("Renamed."); }
+          });
+        });
+      });
+      $$("#recList [data-del-rec]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var id=b.dataset.delRec;
+          var pr=activeProject();
+          if(!pr) return;
+          askYesNo("Delete this recording?", function(ok){
+            if(!ok) return;
+            pr.recordings = pr.recordings.filter(function(x){ return x.id!==id; });
+            if(rec.urlMap[id]){ try{ URL.revokeObjectURL(rec.urlMap[id]); }catch(e){} delete rec.urlMap[id]; }
+            if(rec.blobMap[id]){ delete rec.blobMap[id]; }
+            deleteStoredAudio(id).catch(function(err){console.warn("Could not delete stored audio:",err);});
+            if(rec.playingId===id && rec.audioEl){ try{ rec.audioEl.pause(); }catch(e){} rec.playingId=null; }
+            save();
+            renderRec();
+            toast("Recording deleted.");
+          });
+        });
+      });
+    }
+  }
+
+  function recSupported(){
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+
+  function startRecording(){
+    if(!recSupported()){
+      $("#recMsg").textContent = "Recording is not supported in this browser.";
+      toast("Recording not supported here.");
+      return;
+    }
+    var p = activeProject();
+    if(!p){ toast("Open a project first."); return; }
+
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      rec.stream = stream;
+      var opts = {};
+      if(typeof MediaRecorder.isTypeSupported === "function"){
+        ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].some(function(t){
+          if(MediaRecorder.isTypeSupported(t)){ opts.mimeType = t; return true; }
+          return false;
+        });
+      }
+      try {
+        rec.mediaRecorder = new MediaRecorder(stream, opts);
+      } catch(e){
+        rec.mediaRecorder = new MediaRecorder(stream);
+      }
+      rec.chunks = [];
+      rec.elapsed = 0;
+      rec.elapsedBefore = 0;
+      rec.startedAt = Date.now();
+      rec.mediaRecorder.ondataavailable = function(ev){
+        if(ev.data && ev.data.size>0) rec.chunks.push(ev.data);
+      };
+      rec.mediaRecorder.onstop = function(){
+        var mime = (rec.mediaRecorder && rec.mediaRecorder.mimeType) || "audio/webm";
+        var blob = new Blob(rec.chunks, { type: mime });
+        var duration = Math.round(rec.elapsed);
+        var id = uid();
+        rec.blobMap[id] = blob;
+        try { rec.urlMap[id] = URL.createObjectURL(blob); } catch(e){}
+        storeAudio(id,blob).then(function(){
+          updateSaveState("Recording saved on this device");
+        }).catch(function(err){
+          console.error("Recording could not be saved permanently:",err);
+          toast("Take captured, but browser storage could not keep the audio after closing.");
+        });
+        var p2 = activeProject();
+        if(p2){
+          p2.recordings.unshift({
+            id: id,
+            name: "Take " + (p2.recordings.length+1),
+            duration: duration,
+            createdAt: Date.now(),
+            mime: mime
+          });
+          p2.updatedAt = Date.now();
+        }
+        rec.recording = false;
+        rec.paused = false;
+        rec.stopStream();
+        if(rec.timerId) clearInterval(rec.timerId);
+        rec.timerId = null;
+        $("#recBtn").classList.remove("hide");
+        $("#recPause").classList.add("hide");
+        $("#recStop").classList.add("hide");
+        $("#recLive").classList.add("hide");
+        $("#recBtn").textContent = "● Start Recording";
+        $("#recTimer").textContent = "00:00";
+        $("#recMsg").textContent = "";
+        save();
+        renderRec();
+        toast("Take saved ("+fmtDur(duration)+").");
+      };
+      rec.mediaRecorder.start();
+      rec.recording = true;
+      rec.paused = false;
+      $("#recLive").classList.remove("hide");
+      $("#recBtn").classList.add("hide");
+      $("#recPause").classList.remove("hide");
+      $("#recStop").classList.remove("hide");
+      $("#recPause").textContent = "⏸ Pause";
+      $("#recMsg").textContent = "Recording...";
+      rec.timerId = setInterval(function(){
+        if(rec.paused) return;
+        rec.elapsed = rec.elapsedBefore + (Date.now()-rec.startedAt)/1000;
+        $("#recTimer").textContent = fmtDur(rec.elapsed);
+      }, 200);
+    }, function(){
+      $("#recMsg").textContent = "Microphone access denied or unavailable.";
+      toast("Microphone permission required.");
+    });
+  }
+
+  function togglePause(){
+    if(!rec.mediaRecorder || !rec.recording) return;
+    if(!rec.paused){
+      try{ rec.mediaRecorder.pause(); }catch(e){}
+      rec.paused = true;
+      rec.elapsedBefore = rec.elapsed;
+      $("#recPause").textContent = "▶ Resume";
+      $("#recMsg").textContent = "Paused.";
+    } else {
+      try{ rec.mediaRecorder.resume(); }catch(e){}
+      rec.paused = false;
+      rec.startedAt = Date.now();
+      $("#recPause").textContent = "⏸ Pause";
+      $("#recMsg").textContent = "Recording...";
+    }
+  }
+
+  function stopRecording(){
+    if(!rec.mediaRecorder || !rec.recording) return;
+    rec.elapsed = rec.elapsedBefore + (rec.paused ? 0 : (Date.now()-rec.startedAt)/1000);
+    if(rec.mediaRecorder.state !== "inactive"){
+      try{ rec.mediaRecorder.stop(); }catch(e){}
+    }
+  }
+
+  function stopStream(){
+    try {
+      if(rec.stream && rec.stream.getTracks){
+        rec.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+      }
+    } catch(e){}
+    rec.stream = null;
+  }
+
+  function playRecording(id){
+    var p = activeProject();
+    if(!p) return;
+    var r = p.recordings.filter(function(x){ return x.id===id; })[0];
+    if(!r){ toast("Recording not found."); return; }
+
+    function playFromUrl(url){
+      if(!url){ toast("Playback unavailable for this take."); return; }
+      if(rec.audioEl){ try{ rec.audioEl.pause(); }catch(e){} }
+      var audio = new Audio(url);
+      rec.audioEl = audio;
+      rec.playingId = id;
+      audio.addEventListener("ended", function(){ if(rec.playingId===id) rec.playingId=null; });
+      var pr=audio.play();
+      if(pr && typeof pr.then==="function"){
+        pr.then(function(){toast("Playing: "+r.name);},function(){toast("Playback blocked. Tap play again.");});
+      }else toast("Playing: "+r.name);
+    }
+    var url=rec.urlMap[id];
+    if(!url && rec.blobMap[id]){
+      try{url=URL.createObjectURL(rec.blobMap[id]);rec.urlMap[id]=url;}catch(e){}
+    }
+    if(url){playFromUrl(url);return;}
+    getStoredAudio(id).then(function(blob){
+      if(!blob){toast("This take's audio file is missing from this device.");return;}
+      rec.blobMap[id]=blob;
+      try{rec.urlMap[id]=URL.createObjectURL(blob);playFromUrl(rec.urlMap[id]);}
+      catch(e){toast("This take could not be opened.");}
+    }).catch(function(){toast("Could not load this take from device storage.");});
+  }
+
+  /* -------------------- Rhyme Lab -------------------- */
+  var RHYME_DB = {
+    "fire": { perfect:["higher","liar","wire","tire","entire","desire","choir","buyer","spire","flier"], near:["fighter","writer","lighter","tighter","riot","pirate","quiet"], slant:["dying","finally","lion","trial","tired"], multi:["set it higher","burn the wire","testing my desire","living like a liar"], def:"combustion; intense passion" },
+    "mind": { perfect:["find","kind","blind","grind","behind","signed","lined","wined","rind","bind"], near:["mined","defined","refined","confined","aligned","wind"], slant:["mine","time","shine","crime","line"], multi:["lost my mind","hard to find","state of mind","leave behind"], def:"the seat of thought and consciousness" },
+    "dream": { perfect:["seem","beam","stream","gleam","cream","team","scheme","supreme","extreme","esteemed"], near:["steam","scream","theme","regime","redeem","between"], slant:["clean","seen","lean","mean"], multi:["chasing the dream","as good as it seems","broken by the beam","living in a scheme"], def:"visions of the sleeping mind; an aspiration" },
+    "money": { perfect:["honey","funny","sunny","running","coming","bunny"], near:["nothing","dummy","hundred","stomach","study"], slant:["Monday","on me","one day","cut deep"], multi:["chasing the money","funny how they run","paper on me","only on a Monday"], def:"currency; wealth" },
+    "heart": { perfect:["part","start","art","chart","smart","apart","depart","cart","dart","mart"], near:["dark","hard","guard","card","yard","jarred"], slant:["hard","hurt","heard","harp"], multi:["from the heart","torn apart","a brand new start","playing the part"], def:"the organ of emotion; courage" },
+    "alone": { perfect:["stone","throne","phone","grown","known","shown","blown","zone","own","moan"], near:["loan","tone","bone","cone","clone","flown"], slant:["all in","callin'","fallen","often"], multi:["all alone","on my own","sit up on the throne","never been shown"], def:"without company; solitary" },
+    "night": { perfect:["light","right","sight","might","fight","tight","bite","flight","slight","bright"], near:["white","height","quite","write","spite","tonight"], slant:["nice","eyes","rise","dies"], multi:["late at night","doing it right","out of sight","burning bright"], def:"the period of darkness between sunset and sunrise" },
+    "pain": { perfect:["rain","brain","chain","train","gain","vain","plain","reign","cane","lane"], near:["again","main","mane","faint","paint","saint"], slant:["play","they","say","way"], multi:["through the pain","washing in rain","breaking the chain","nothing to gain"], def:"physical or emotional suffering" },
+    "flow": { perfect:["glow","show","know","slow","low","go","throw","snow","grow","pro"], near:["so","though","below","ago"], slant:["for","whole","knows","toes"], multi:["let it flow","putting on a show","moving slow","letting it go"], def:"smooth movement; a rapper's rhythmic delivery" },
+    "light": { perfect:["night","right","sight","might","fight","tight","flight","bright","white","slight"], near:["bite","write","quite","height","spite"], slant:["life","like","lime","lie"], multi:["in the light","burning bright","losing the fight","out of sight"], def:"radiant energy; illumination" },
+    "time": { perfect:["rhyme","crime","line","wine","mine","fine","shine","sign","spine","climb"], near:["dime","prime","slime","chime","clime"], slant:["team","steam","seem","means"], multi:["wasting time","spitting rhyme","out of line","waiting to shine"], def:"the progression of events; a measured duration" },
+    "breathe": { perfect:["peace","piece","lease","crease","cease","fleece","geese","police","release","increase"], near:["beast","least","feast","teeth","freeze","please"], slant:["deep","sleep","weep","keep"], multi:["room to breathe","getting release","just make it cease","running the streets"], def:"to inhale and exhale; to find relief" }
+  };
+
+  function syllables(word){
+    var w = String(word||"").toLowerCase().replace(/[^a-z]/g,"");
+    if(!w) return 0;
+    if(w.length<=3) return 1;
+    w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,"");
+    w = w.replace(/^y/,"");
+    var m = w.match(/[aeiouy]{1,2}/g);
+    return m ? Math.max(1, m.length) : 1;
+  }
+
+  function lookupRhyme(input){
+    var q = (input||"").toLowerCase().trim();
+    if(!q) return null;
+    if(RHYME_DB[q]) return { key:q, data:RHYME_DB[q] };
+    for(var k in RHYME_DB){
+      if(Object.prototype.hasOwnProperty.call(RHYME_DB,k)){
+        if(RHYME_DB[k].perfect.indexOf(q)>=0 || RHYME_DB[k].near.indexOf(q)>=0 || RHYME_DB[k].slant.indexOf(q)>=0){
+          return { key:k, data:RHYME_DB[k] };
+        }
+      }
+    }
+    var parts = q.split(/\s+/);
+    var last = parts[parts.length-1];
+    if(RHYME_DB[last]) return { key:last, data:RHYME_DB[last] };
+    var suffix = q.length>2 ? q.slice(-2) : q;
+    var whitelist=[];
+    for(var kk in RHYME_DB){
+      if(Object.prototype.hasOwnProperty.call(RHYME_DB,kk)){
+        whitelist.push(kk);
+        RHYME_DB[kk].perfect.forEach(function(w){ whitelist.push(w); });
+      }
+    }
+    var out=[];
+    whitelist.forEach(function(w){
+      if(w!==q && w.length>1 && w.slice(-2)===suffix && out.indexOf(w)<0) out.push(w);
+    });
+    return { key:q, data:{
+      perfect: out.slice(0,12),
+      near: [], slant: [], multi: [],
+      def: "Definition not available for '"+q+"'. Try a common word like fire, mind, dream, night, flow."
+    } };
+  }
+
+  function renderRhyme(){
+    var out=$("#rhymeOut");
+    if(!out) return;
+    var q = ($("#rhymeIn").value||"").trim();
+    if(!q){
+      out.innerHTML = '<div class="panel p-5 text-slate-400 text-sm col-span-full">Enter a word or phrase to explore rhymes, syllables, and definitions.</div>';
+      return;
+    }
+    var res = lookupRhyme(q);
+    if(!res){ out.innerHTML = ""; return; }
+    var d = res.data;
+
+    function chips(list){
+      if(!list || !list.length) return '<div class="text-xs text-slate-500 italic">No suggestions found.</div>';
+      return '<div>'+list.map(function(w){
+        return '<span class="wordchip" role="button" tabindex="0" data-insert="'+esc(w)+'">'+esc(w)+'</span>';
+      }).join("")+'</div>';
+    }
+
+    var syl = syllables(q);
+    out.innerHTML =
+      '<div class="panel p-4 sm:p-5 col-span-full">'+
+        '<div class="flex flex-wrap items-baseline gap-2">'+
+          '<h2 class="text-2xl font-black tracking-tight">'+esc(q)+'</h2>'+
+          '<span class="chip">'+syl+' syllable'+(syl===1?"":"s")+'</span>'+
+          '<span class="chip">'+esc(res.key)+'</span>'+
+        '</div>'+
+        '<p class="text-xs text-slate-400 mt-2"><strong>Definition:</strong> '+esc(d.def)+'</p>'+
+      '</div>'+
+      '<div class="panel p-4 sm:p-5">'+
+        '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Perfect Rhymes</h3>'+
+        chips(d.perfect)+
+      '</div>'+
+      '<div class="panel p-4 sm:p-5">'+
+        '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Near Rhymes</h3>'+
+        chips(d.near)+
+      '</div>'+
+      '<div class="panel p-4 sm:p-5">'+
+        '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Multisyllabic Rhymes</h3>'+
+        chips(d.multi)+
+      '</div>'+
+      '<div class="panel p-4 sm:p-5">'+
+        '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Slant Rhymes</h3>'+
+        chips(d.slant)+
+      '</div>'+
+      '<div class="panel p-4 sm:p-5 col-span-full">'+
+        '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Insert into Studio</h3>'+
+        '<p class="text-xs text-slate-400">Tap any word above to insert it at the cursor in your current section.</p>'+
+      '</div>';
+
+    $$("#rhymeOut [data-insert]").forEach(function(el){
+      el.addEventListener("click", function(){
+        insertIntoStudio(el.dataset.insert);
+      });
+      el.addEventListener("keydown", function(e){
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); insertIntoStudio(el.dataset.insert); }
+      });
+    });
+  }
+
+  function insertIntoStudio(text){
+    var p = activeProject();
+    if(!p){ p = newProject("Untitled Track"); }
+    if(state.view !== "studio"){
+      go("studio");
+      setTimeout(function(){
+        var ta = document.querySelector("#sections textarea");
+        if(ta){ ta.focus(); }
+      }, 60);
+    }
+    var section = null;
+    if(state.activeSectionId){
+      section = p.sections.filter(function(s){ return s.id===state.activeSectionId; })[0];
+    }
+    if(!section) section = p.sections[1] || p.sections[0];
+
+    var ta = null;
+    $$("#sections .panel").forEach(function(pan){
+      if(pan.dataset.sectionId === section.id){
+        ta = pan.querySelector("textarea");
+      }
+    });
+    if(!ta){
+      go("studio");
+      setTimeout(function(){ insertIntoStudio(text); }, 120);
+      return;
+    }
+    var start = ta.selectionStart;
+    var before = ta.value.slice(0, start);
+    var after = ta.value.slice(ta.selectionEnd);
+    var pad = before && !/\s$/.test(before) ? " " : "";
+    ta.value = before + pad + text + after;
+    section.text = ta.value;
+    p.updatedAt = Date.now();
+    save();
+    updateStudioCounts();
+    var newPos = (before + pad + text).length;
+    ta.focus();
+    try{ ta.setSelectionRange(newPos, newPos); }catch(e){}
+    toast('Inserted "'+text+'"');
+  }
+
+  /* -------------------- AI Assistant -------------------- */
+  var AI_TASKS = [
+    ["continue","Continue a verse"],
+    ["nextbar","Suggest next bar"],
+    ["rhymescheme","Complete rhyme scheme"],
+    ["punchlines","Alternative punchlines"],
+    ["wordplay","Improve wordplay"],
+    ["multisyllabic","Multisyllabic rhymes"],
+    ["hook","Help create a hook"],
+    ["bridge","Develop a bridge"],
+    ["titles","Suggest song titles"],
+    ["structure","Improve structure"],
+    ["weak","Find weak/repetitive lines"]
+  ];
+
+  var WORD_BANK = {
+    verbs: ["walk","chase","burn","build","break","lift","carry","follow","run","rise","fight","write","paint","wake","grind","push","hold","lose","find","speak"],
+    nouns: ["dream","fire","mind","chain","crown","storm","light","shadow","road","sky","heart","truth","wall","key","blade","engine","echo","dust","gold"],
+    adjs: ["heavy","bright","broken","silent","fierce","cold","tired","electric","lost","golden","raw","bold","quiet","burning","open","scarred","hollow","steady"],
+    hooks: ["Let it play","Turn the lights down","We don't stop","Feel it all","One more night","Hold the line","Say it loud","Run it back","Break the chain","Watch it burn"]
+  };
+
+  var aiSelectedTask = "continue";
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function aiGenerate(task, input){
+    var lines = input.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+    if(!lines.length){
+      return ["Add at least one line first so I can work with your ideas."];
+    }
+    var lastLine = lines[lines.length-1];
+    var lw = lastLine.split(/\s+/).pop().replace(/[^a-zA-Z]/g,"").toLowerCase();
+    var db = RHYME_DB[lw] || null;
+    var out = [];
+
+    if(task==="continue"){
+      var rhymes = db ? db.perfect.slice(0,4) : ["again","tonight","again"];
+      for(var i=0;i<4;i++){
+        var rr = rhymes.length ? pick(rhymes) : "again";
+        out.push("I "+pick(WORD_BANK.verbs)+" through the "+pick(WORD_BANK.nouns)+" till the "+rr+" shows,");
+        out.push("Kept "+pick(WORD_BANK.adjs)+" while the "+pick(WORD_BANK.nouns)+" "+rr+",");
+      }
+      return out;
+    }
+    if(task==="nextbar"){
+      var r2 = db ? db.perfect.slice(0,3) : ["alright","tonight"];
+      var pickR = function(){ return pick(r2); };
+      return [
+        pick(WORD_BANK.verbs).replace(/^./,function(c){return c.toUpperCase();})+" the "+pick(WORD_BANK.nouns)+", still chasing the "+pickR()+".",
+        "They said "+pick(WORD_BANK.adjs)+", I said "+pick(WORD_BANK.adjs)+", now we're burning the "+pickR()+".",
+        "Same "+pick(WORD_BANK.nouns)+", same "+pick(WORD_BANK.nouns)+", different "+pickR()+".",
+        "I don't "+pick(WORD_BANK.verbs)+" for applause, I just "+pick(WORD_BANK.verbs)+" for the "+pickR()+"."
+      ];
+    }
+    if(task==="rhymescheme"){
+      var target = db ? db.perfect.slice(0,6) : [];
+      if(!target.length){
+        return ["I couldn't find a rhyme family for the last word \""+lw+"\". Try a word like fire, mind, dream, night, flow, light, or time."];
+      }
+      var result = [];
+      for(var j=0;j<Math.min(4,target.length);j++){
+        result.push("Line ending in \""+target[j]+"\": "+pick(WORD_BANK.adjs)+" words that "+pick(WORD_BANK.verbs)+" like a "+target[j]+".");
+      }
+      return result;
+    }
+    if(task==="punchlines"){
+      return [
+        "I don't follow trends, I "+pick(WORD_BANK.verbs)+" them.",
+        "They wanted a copy, I gave them the "+pick(WORD_BANK.nouns)+".",
+        "Every line a "+pick(WORD_BANK.nouns)+", every verse a plan.",
+        "Same pen, different "+pick(WORD_BANK.nouns)+", same "+pick(WORD_BANK.adjs)+" hand."
+      ];
+    }
+    if(task==="wordplay"){
+      return [
+        "Swap one word for a double meaning: e.g., \""+lw+"\" could be a literal object and an emotion.",
+        "Try alliteration on the opening word: \""+pick(WORD_BANK.adjs)+" "+pick(WORD_BANK.nouns)+", "+pick(WORD_BANK.verbs)+" "+pick(WORD_BANK.nouns)+"\".",
+        "Use a homophone near \""+lw+"\" to land the punchline.",
+        "Consider repeating \""+lw+"\" at the start of the next line for rhyme echo."
+      ];
+    }
+    if(task==="multisyllabic"){
+      var ms = db ? db.multi : ["set it higher","through the wire","out of sight","running wild"];
+      return ms.map(function(m){ return "\""+m+"\" — ends in a rhyme with \""+lw+"\"."; });
+    }
+    if(task==="hook"){
+      return [
+        "Hook idea: \""+pick(WORD_BANK.hooks)+"\" repeated 4x.",
+        "Hook idea: \""+pick(WORD_BANK.hooks)+"\", "+pick(WORD_BANK.hooks)+"\".",
+        "Simple 2-bar hook: \""+pick(WORD_BANK.hooks)+", "+pick(WORD_BANK.hooks)+"\".",
+        "Echo hook: \""+pick(WORD_BANK.hooks)+" (x2), hold it, let it ring.\""
+      ];
+    }
+    if(task==="bridge"){
+      return [
+        "Bridge could lower the energy: drop the drums, keep just your voice.",
+        "Try a perspective shift: speak as the "+pick(WORD_BANK.nouns)+" instead of yourself.",
+        "Bridge idea: \""+pick(WORD_BANK.adjs)+" weather, "+pick(WORD_BANK.adjs)+" skin, "+pick(WORD_BANK.verbs)+" again, let it in.\"",
+        "Consider a single repeated line, twice, then a hard drop into the hook."
+      ];
+    }
+    if(task==="titles"){
+      var first = lines[0].split(/\s+/).slice(0,3).join(" ");
+      return [
+        '"'+first+'"',
+        '"'+pick(WORD_BANK.adjs)+' '+pick(WORD_BANK.nouns)+'"',
+        '"'+pick(WORD_BANK.hooks)+'"',
+        '"'+pick(WORD_BANK.nouns)+' on '+pick(WORD_BANK.nouns)+'"',
+        '"'+pick(WORD_BANK.verbs).replace(/^./,function(c){return c.toUpperCase();})+' the '+pick(WORD_BANK.nouns)+'"',
+        '"'+lastLine.split(/\s+/).slice(0,4).join(" ")+'"'
+      ];
+    }
+    if(task==="structure"){
+      var counts = lines.length;
+      return [
+        "You have "+counts+" written lines. If you're aiming for a 16-bar verse, add "+Math.max(0,16-counts)+" more.",
+        "Try 4-bar patterns. Aim for short, punchy lines on bars 1-4, then a longer punchline on bar 4.",
+        "Vary line length. Modern verses work best when every 3rd or 4th line changes length.",
+        "Consider moving the strongest line to the end of the verse."
+      ];
+    }
+    if(task==="weak"){
+      var all = lines.join(" ").toLowerCase();
+      var freq = {};
+      all.replace(/[^a-z\s']/g,"").split(/\s+/).forEach(function(w){ if(w.length>3) freq[w]=(freq[w]||0)+1; });
+      var repeats = Object.keys(freq).filter(function(w){ return freq[w]>2; }).sort(function(a,b){ return freq[b]-freq[a]; }).slice(0,6);
+      var feedback = [];
+      if(repeats.length) feedback.push("Often repeated words: "+repeats.join(", ")+". Vary at least two of them.");
+      else feedback.push("No obvious over-repetition.");
+      var weak = ["thing","stuff","really","very","just","kind","some","good","nice","bad"];
+      var found = weak.filter(function(w){ return all.indexOf(w) >= 0; });
+      if(found.length) feedback.push("Weak filler words spotted: "+found.join(", ")+". Cut or replace.");
+      feedback.push("Every line ending is worth checking — a stronger last word usually lifts the whole bar.");
+      feedback.push("Read it out loud to test the rhythm. If you stumble, the line is probably too long.");
+      return feedback;
+    }
+    return ["Task not recognized."];
+  }
+
+  function renderAI(){
+    var tasks = $("#aiTasks");
+    if(!tasks) return;
+    tasks.innerHTML = AI_TASKS.map(function(t){
+      var active = (t[0]===aiSelectedTask) ? " active" : "";
+      return '<button type="button" class="chip aiTask'+active+'" data-task="'+t[0]+'">'+esc(t[1])+'</button>';
+    }).join("");
+    $$("#aiTasks [data-task]").forEach(function(b){
+      b.addEventListener("click", function(){
+        aiSelectedTask = b.dataset.task;
+        $$("#aiTasks [data-task]").forEach(function(x){ x.classList.remove("active"); });
+        b.classList.add("active");
+      });
+    });
+  }
+
+  function aiRun(){
+    var taskKey = aiSelectedTask || "continue";
+    var input = ($("#aiInput").value||"").trim();
+    if(!input){ toast("Add a few lines first."); return; }
+
+    var results = aiGenerate(taskKey, input);
+    var out = $("#aiOut");
+    out.innerHTML = "";
+    results.forEach(function(line){
+      var card = document.createElement("div");
+      card.className = "panel p-3 sm:p-4 flex flex-wrap items-start gap-2";
+      var body = document.createElement("div");
+      body.className = "min-w-0 flex-1 text-sm sm:text-base leading-relaxed break-words";
+      body.style.fontFamily = fontFamilyFor(state.settings.font);
+      body.textContent = line;
+
+      var actions = document.createElement("div");
+      actions.className = "flex flex-wrap gap-1.5";
+      actions.innerHTML =
+        '<button type="button" class="chip" data-accept>Accept</button>'+
+        '<button type="button" class="chip" data-edit>Edit</button>'+
+        '<button type="button" class="chip" data-copy>Copy</button>'+
+        '<button type="button" class="chip" style="color:#fca5a5" data-reject>Reject</button>';
+
+      actions.querySelector("[data-accept]").addEventListener("click", function(){
+        var p = activeProject();
+        if(!p){ p = newProject("Untitled Track"); }
+        var section = null;
+        if(state.activeSectionId) section = p.sections.filter(function(s){ return s.id===state.activeSectionId; })[0];
+        if(!section) section = p.sections[1] || p.sections[0];
+        section.text = (section.text ? section.text.replace(/\s*$/,"") + "\n" : "") + body.textContent;
+        p.updatedAt = Date.now();
+        save();
+        if(state.view === "studio"){ renderSections(); updateStudioCounts(); }
+        toast("Added below your lyrics.");
+      });
+      actions.querySelector("[data-edit]").addEventListener("click", function(){
+        askText("Edit suggestion:", body.textContent, function(edited){
+          if(edited !== null && edited.trim()){ body.textContent = edited; }
+        });
+      });
+      actions.querySelector("[data-copy]").addEventListener("click", function(){
+        copyText(body.textContent).then(function(ok){ toast(ok?"Copied.":"Copy failed."); });
+      });
+      actions.querySelector("[data-reject]").addEventListener("click", function(){
+        card.remove();
+        toast("Suggestion dismissed.");
+      });
+
+      card.appendChild(body);
+      card.appendChild(actions);
+      out.appendChild(card);
+    });
+  }
+
+  /* -------------------- Writer's Block -------------------- */
+  var CHALLENGES = [
+    "Write 8 bars about a sound you heard today.",
+    "Use the words: static, kingdom, ember, tide — in a 4-bar verse.",
+    "Rewrite your hook from the point of view of someone who disagrees with you.",
+    "Build a verse using only short words (4 letters or less).",
+    "Write a verse that starts with \"I remember...\" and ends with \"...and that's why I moved on.\"",
+    "Flip the rhyme scheme: make every second word rhyme with a random noun.",
+    "Describe your city in 6 bars as if you're describing a person.",
+    "Write a 16-bar verse without the letter 'e' (or however many you can manage).",
+    "Write 4 bars that answer: what's the one thing you're not saying out loud?",
+    "Take a lyric you love and write an answer to it (not a copy).",
+    "Write the hook first today — 2 lines, repeated.",
+    "Write a verse where every line ends with a color.",
+    "Free-write for 3 minutes on the screen. No editing. Then keep the best line.",
+    "Write a bridge as a letter to your younger self.",
+    "Build a verse out of only questions."
+  ];
+
+  var FIRSTLINES = [
+    "I woke up with the ceiling trying to tell me something...",
+    "Late night, empty room, pen still moving...",
+    "I used to count the hours, now I count what I built...",
+    "Every scar has a story and I learned how to rhyme it...",
+    "There's a storm in my chest and I taught it to sing...",
+    "I've been quiet for years, now the speakers are shaking...",
+    "They told me to wait but I never learned patience...",
+    "The city's asleep but the music keeps knocking...",
+    "I carry the weight like I'm built to be stronger...",
+    "Started with a whisper, ended with a roar..."
+  ];
+
+  var ENCOURAGEMENTS = [
+    "Every great record starts with one thought. Keep writing.",
+    "Don't chase the perfect line. Find the real one.",
+    "Your next bar could change everything.",
+    "Take a breath. Clear your head. Let the thoughts flow.",
+    "Creativity doesn't have a deadline.",
+    "You're already further than yesterday.",
+    "The line you're afraid of writing is probably the one that matters.",
+    "Nobody writes gold on the first try — they write, then they polish.",
+    "Your voice is the only thing nobody else can copy. Use it.",
+    "One more line. One more bar. That's all it takes today."
+  ];
+
+  function randomChallenge(){ return pick(CHALLENGES); }
+
+  function renderBlock(){
+    $("#blockMsg").textContent = pick(ENCOURAGEMENTS);
+    var listWrap = $("#blockList");
+    var list = [];
+    for(var i=0;i<4;i++) list.push(CHALLENGES[(Math.floor(Math.random()*CHALLENGES.length))]);
+    listWrap.innerHTML = list.map(function(c){
+      return '<div class="panel-2 p-3 flex items-start gap-2">'+
+        '<div class="text-sm flex-1">'+esc(c)+'</div>'+
+        '<button type="button" class="chip" data-chal-copy>Copy</button>'+
+      '</div>';
+    }).join("");
+    $$("#blockList [data-chal-copy]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var t = b.parentNode.querySelector("div").textContent;
+        copyText(t).then(function(ok){ toast(ok?"Copied.":"Copy failed."); });
+      });
+    });
+    $("#blockStarter").textContent = pick(FIRSTLINES);
+  }
+
+  /* -------------------- Settings -------------------- */
+  function applyAccent(a, b){
+    state.settings.accent = a;
+    state.settings.accent2 = b;
+    document.documentElement.style.setProperty("--accent", a);
+    document.documentElement.style.setProperty("--accent2", b);
+  }
+
+  function applyTheme(name){
+    state.settings.theme = name;
+    var t = THEMES[name] || THEMES.midnight;
+    var a = state.settings.accent, b = state.settings.accent2;
+    document.body.style.background =
+      "radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, "+a+" 18%, transparent), transparent 60%)," +
+      "radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, "+b+" 16%, transparent), transparent 60%)," +
+      t.bg;
+  }
+
+  function renderSettings(){
+    var fSel = $("#setFont");
+    fSel.innerHTML = FONTS.map(function(f){
+      return '<option value="'+esc(f[0])+'">'+esc(f[0])+'</option>';
+    }).join("");
+    fSel.value = state.settings.font;
+    $("#setFontSize").value = state.settings.fontSize;
+    $("#setTheme").value = state.settings.theme;
+    $("#setWPB").value = state.settings.wpb;
+    $("#setName").value = state.settings.name;
+
+    $("#setAccents").innerHTML = DEFAULT_ACCENTS.map(function(a){
+      var active = (a[1]===state.settings.accent && a[2]===state.settings.accent2);
+      return '<button type="button" class="chip'+(active?' active':'')+'" data-acc="'+a[1]+'" data-acc2="'+a[2]+'" style="background:linear-gradient(135deg,'+a[1]+','+a[2]+');color:#fff;border:none">'+esc(a[0])+'</button>';
+    }).join("");
+    $$("#setAccents [data-acc]").forEach(function(b){
+      b.addEventListener("click", function(){
+        applyAccent(b.dataset.acc, b.dataset.acc2);
+        applyTheme(state.settings.theme);
+        renderSettings();
+        toast("Accent updated.");
+      });
+    });
+  }
+
+  /* -------------------- Events -------------------- */
+  function bindEvents(){
+    $$("[data-go]").forEach(function(b){
+      b.addEventListener("click", function(){ go(b.dataset.go); });
+    });
+    $("#quickNew").addEventListener("click", function(){
+      newProject("Untitled Track");
+      go("studio");
+      toast("New project created.");
+    });
+    $("#projNew").addEventListener("click", function(){
+      newProject("Untitled Track");
+      go("studio");
+    });
+    $("#homeNew").addEventListener("click", function(){
+      newProject("Untitled Track");
+      go("studio");
+    });
+    $("#homeBreak").addEventListener("click", function(){
+      renderHomeBlock();
+      toast("New challenge ready.");
+    });
+
+    $("#projSearch").addEventListener("input", renderProjects);
+    $("#projFolder").addEventListener("change", renderProjects);
+
+    $("#songTitle").addEventListener("input", function(){
+      var p = activeProject(); if(!p) return;
+      p.title = $("#songTitle").value || "Untitled Track";
+      p.updatedAt = Date.now();
+      save();
+    });
+    $("#songTitle").addEventListener("blur", function(){
+      if(!$("#songTitle").value.trim()){
+        $("#songTitle").value = "Untitled Track";
+        var p=activeProject(); if(p){ p.title="Untitled Track"; save(); }
+      }
+    });
+    $("#songFolder").addEventListener("change", function(){
+      var p=activeProject(); if(!p) return;
+      p.folder = $("#songFolder").value || "Unfiled";
+      p.updatedAt=Date.now();
+      save();
+    });
+    $("#barGoal").addEventListener("change", function(){
+      var p=activeProject(); if(!p) return;
+      p.barGoal = parseInt($("#barGoal").value,10)||0;
+      p.updatedAt=Date.now();
+      save();
+      renderStudio();
+    });
+    $("#addSection").addEventListener("click", function(){
+      var p=activeProject(); if(!p) return;
+      askText("New section name:", "Section "+(p.sections.length+1), function(name){
+        if(!name || !name.trim()) return;
+        p.sections.push({ id: uid(), name: name.trim(), text: "" });
+        p.updatedAt=Date.now();
+        save();
+        renderSections();
+        toast("Section added.");
+      });
+    });
+    $("#btnUndo").addEventListener("click", undo);
+    $("#btnRedo").addEventListener("click", redo);
+    $("#btnCopyAll").addEventListener("click", function(){
+      var p=activeProject(); if(!p) return;
+      var text = p.sections.map(function(s){ return "["+s.name+"]\n"+s.text; }).join("\n\n");
+      copyText(text).then(function(ok){ toast(ok?"All lyrics copied.":"Copy failed."); });
+    });
+    $("#btnInsert").addEventListener("click", function(){
+      var p=activeProject(); if(!p) return;
+      askText("Paste block of lyrics to append to Verse 1:", "", function(txt){
+        if(!txt) return;
+        var section = p.sections[1] || p.sections[0];
+        section.text = (section.text ? section.text.replace(/\s*$/,"") + "\n" : "") + txt;
+        p.updatedAt=Date.now();
+        save();
+        renderSections();
+        updateStudioCounts();
+        toast("Pasted into "+section.name+".");
+      });
+    });
+    $("#btnGoRec").addEventListener("click", function(){ go("rec"); });
+
+    $("#fontSel").innerHTML = FONTS.map(function(f){
+      return '<option value="'+esc(f[0])+'">'+esc(f[0])+'</option>';
+    }).join("");
+    $("#fontSel").addEventListener("change", function(){
+      state.settings.font = $("#fontSel").value;
+      applyFontsToEditor();
+      save();
+    });
+    $("#fsRange").addEventListener("input", function(){
+      state.settings.fontSize = parseInt($("#fsRange").value,10) || 16;
+      applyFontsToEditor();
+    });
+    $("#fsUp").addEventListener("click", function(){
+      state.settings.fontSize = clamp(state.settings.fontSize+1, 12, 32);
+      applyFontsToEditor();
+    });
+    $("#fsDown").addEventListener("click", function(){
+      state.settings.fontSize = clamp(state.settings.fontSize-1, 12, 32);
+      applyFontsToEditor();
+    });
+    $("#spRange").addEventListener("input", function(){
+      state.settings.spacing = parseInt($("#spRange").value,10) || 16;
+      applyFontsToEditor();
+    });
+
+    $("#btnDup").addEventListener("click", function(){
+      var p=activeProject(); if(!p) return;
+      var np = {
+        id: uid(),
+        title: p.title+" (Copy)",
+        folder: p.folder,
+        barGoal: p.barGoal,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        sections: p.sections.map(function(s){ return { id:uid(), name:s.name, text:s.text }; }),
+        recordings: []
+      };
+      state.projects.unshift(np);
+      state.activeId=np.id;
+      save();
+      renderStudio();
+      toast("Project duplicated.");
+    });
+    $("#btnDel").addEventListener("click", function(){
+      var p=activeProject(); if(!p) return;
+      askYesNo("Delete '"+p.title+"'? This cannot be undone.", function(ok){
+        if(!ok) return;
+        state.projects = state.projects.filter(function(x){ return x.id!==p.id; });
+        state.activeId = state.projects[0] ? state.projects[0].id : null;
+        save();
+        if(!state.projects.length) newProject("Untitled Track");
+        renderStudio();
+        toast("Project deleted.");
+      });
+    });
+
+    document.addEventListener("focusin", function(e){
+      if(e.target && e.target.tagName === "TEXTAREA" && e.target.classList.contains("lyric")){
+        pushUndo();
+      }
+    });
+    document.addEventListener("keydown", function(e){
+      var t = e.target || {};
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z" && !e.shiftKey){
+        if(t.tagName==="TEXTAREA" || t.tagName==="INPUT") return;
+        e.preventDefault(); undo();
+      }
+      if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==="y" || (e.shiftKey && e.key.toLowerCase()==="z"))){
+        if(t.tagName==="TEXTAREA" || t.tagName==="INPUT") return;
+        e.preventDefault(); redo();
+      }
+    });
+
+    $("#recProject").addEventListener("change", function(){
+      state.activeId = $("#recProject").value;
+      renderRec();
+    });
+    $("#recBtn").addEventListener("click", startRecording);
+    $("#recPause").addEventListener("click", togglePause);
+    $("#recStop").addEventListener("click", stopRecording);
+
+    $("#rhymeGo").addEventListener("click", renderRhyme);
+    $("#rhymeIn").addEventListener("keydown", function(e){
+      if(e.key==="Enter"){ e.preventDefault(); renderRhyme(); }
+    });
+    $$("[data-word]").forEach(function(el){
+      var fire = function(){
+        $("#rhymeIn").value = el.dataset.word;
+        renderRhyme();
+        try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){}
+      };
+      el.addEventListener("click", fire);
+      el.addEventListener("keydown", function(e){
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); fire(); }
+      });
+    });
+
+    $("#aiGo").addEventListener("click", aiRun);
+    $("#aiClear").addEventListener("click", function(){
+      $("#aiInput").value = "";
+      $("#aiOut").innerHTML = "";
+    });
+    $("#aiPull").addEventListener("click", function(){
+      var p=activeProject();
+      if(!p){ toast("No project open."); return; }
+      var text = p.sections.map(function(s){
+        return s.text.trim() ? "["+s.name+"]\n"+s.text.trim() : "";
+      }).filter(Boolean).join("\n\n");
+      if(!text){ toast("No lyrics in this project yet."); return; }
+      $("#aiInput").value = text;
+      toast("Pulled from Studio.");
+    });
+
+    $("#blockNew").addEventListener("click", function(){
+      renderBlock();
+      toast("New challenge ready.");
+    });
+    $("#blockMsgNew").addEventListener("click", function(){
+      $("#blockMsg").textContent = pick(ENCOURAGEMENTS);
+    });
+    $("#blockStarterBtn").addEventListener("click", function(){
+      $("#blockStarter").textContent = pick(FIRSTLINES);
+    });
+
+    $("#setTheme").addEventListener("change", function(){
+      applyTheme($("#setTheme").value);
+      save();
+      toast("Theme updated.");
+    });
+    $("#setFont").addEventListener("change", function(){
+      state.settings.font = $("#setFont").value;
+      applyFontsToEditor();
+      save();
+    });
+    $("#setFontSize").addEventListener("input", function(){
+      state.settings.fontSize = parseInt($("#setFontSize").value,10)||16;
+      applyFontsToEditor();
+      save();
+    });
+    $("#setWPB").addEventListener("change", function(){
+      state.settings.wpb = clamp(parseInt($("#setWPB").value,10)||8, 4, 24);
+      save();
+    });
+    $("#setSave").addEventListener("click", function(){
+      state.settings.name = ($("#setName").value||"").trim();
+      applyFontsToEditor();
+      save();
+      toast("Preferences saved on this device.");
+    });
+    $("#resetAll").addEventListener("click", function(){
+      askYesNo("Reset all projects and settings? This cannot be undone.", function(ok){
+        if(!ok) return;
+        state.projects = [];
+        state.activeId = null;
+        try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+        clearStoredAudio().catch(function(err){console.warn("Could not clear saved recordings:",err);});
+        Object.keys(rec.urlMap).forEach(function(id){try{URL.revokeObjectURL(rec.urlMap[id]);}catch(e){}});
+        rec.urlMap={};rec.blobMap={};
+        state.settings = { name:"", theme:"midnight", accent:"#3b82f6", accent2:"#a855f7", font:"System Sans", fontSize:16, spacing:16, wpb:8 };
+        state.activeSectionId = null;
+        applyAccent("#3b82f6", "#a855f7");
+        applyTheme("midnight");
+        newProject("Untitled Track");
+        go("home");
+        toast("Everything reset.");
+      });
+    });
+
+    var sup = $("#setRecSupport");
+    if(sup){
+      if(recSupported()){
+        var types = [];
+        ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].forEach(function(t){
+          try{ if(MediaRecorder.isTypeSupported(t)) types.push(t); }catch(e){}
+        });
+        sup.textContent = types.length ? types.join(", ") : "MediaRecorder available";
+      } else {
+        sup.textContent = "not supported in this browser";
+      }
+    }
+  }
+
+  /* -------------------- Boot -------------------- */
+  function boot(){
+    loadSavedState();
+    buildNav();
+    bindEvents();
+    applyAccent(state.settings.accent, state.settings.accent2);
+    applyTheme(state.settings.theme);
+    if(!state.projects.length){
+      var p = newProject("Untitled Track");
+      p.sections[0].text = "(intro)";
+      p.updatedAt = Date.now();
+      save();
+    }
+    $("#fontSel").value = state.settings.font;
+    go("home");
+    restoreStoredRecordings().then(function(){
+      if(state.view==="rec") renderRec();
+      renderHome();
+      updateSaveState("Your work is saved on this device");
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+})();
+</script>
+</body>
+</html>
